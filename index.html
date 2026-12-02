@@ -144,6 +144,29 @@
   .ms-bar > i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#38c08a,#8ee0bb);transition:width .45s cubic-bezier(.22,.8,.3,1)}
   .ms-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--ink-3)}
 
+  /* ── 주담대 금리 비교 (2026.12.02 기준) ── */
+  .money-summary.rate-card{margin-top:0}
+  .rate-gap{font-size:13px;font-weight:700;color:var(--ink-3);white-space:nowrap;display:flex;align-items:baseline;gap:6px}
+  .rate-gap b{font-size:20px;font-weight:800;color:#b45309;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .rate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:12px;margin-top:13px}
+  .rate-box{border:1px solid var(--line);border-radius:14px;padding:13px 15px 12px;background:#fff;min-width:0}
+  .rate-box.low{border-color:#cbead9;background:linear-gradient(180deg,#fff,#f4fbf7)}
+  .rate-box .rk{font-size:13.5px;font-weight:800;color:var(--ink-2);display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+  .rate-box .rk span{font-size:12px;font-weight:700;color:var(--ink-3);background:#f1f4fa;border-radius:6px;padding:1px 7px}
+  .rate-box .rv{font-size:31px;font-weight:800;letter-spacing:-.03em;color:var(--ink);margin:4px 0 2px;line-height:1.15;font-variant-numeric:tabular-nums}
+  .rate-box.low .rv{color:#0b7a51}
+  .rate-box .rl{font-size:13.5px;color:var(--ink-3);line-height:1.55;word-break:keep-all}
+  .rate-box .rl b{color:var(--ink-2);font-weight:700;font-variant-numeric:tabular-nums}
+  .rate-box .rl i{font-style:normal;font-size:12px;font-weight:700;color:#b45309;font-variant-numeric:tabular-nums}
+  .rate-box .rm{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line-2);font-size:14px;color:var(--ink-2);line-height:1.55}
+  .rate-box .rm b{font-size:17px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+  .rate-line{margin:12px 0 0;font-size:14.5px;color:var(--ink-2);line-height:1.6;background:#fffaf2;border:1px solid #f7e2cf;border-radius:11px;padding:10px 13px;word-break:keep-all}
+  .rate-line b{color:#b45309;font-weight:800;font-variant-numeric:tabular-nums}
+  .rate-notes{list-style:none;margin:11px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .rate-notes li{position:relative;padding-left:14px;font-size:13.5px;color:var(--ink-2);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+  .rate-notes li:before{content:"·";position:absolute;left:3px;top:0;color:var(--ink-3);font-weight:800}
+  .rate-notes b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+
   /* ── toolbar ── */
   .toolbar{
     position:sticky;top:0;z-index:20;
@@ -747,6 +770,38 @@
     </div>
   </section>
 
+  <section class="money-summary rate-card" aria-label="주담대 금리 비교">
+    <div class="ms-head">
+      <div>
+        <div class="t">🏦 주담대 5년물 금리 비교 <span class="when">2026.12.02 기준</span></div>
+        <div class="s">기업은행 5년 주기형 · 국민은행 5년 고정 — 전일 종가 기준 산정, 9억 원 원리금균등 40년 상환 가정</div>
+      </div>
+      <div class="rate-gap">합산금리 차이<b>0.016%p</b></div>
+    </div>
+    <div class="rate-grid">
+      <div class="rate-box low">
+        <div class="rk">기업은행 <span>5년 주기형</span></div>
+        <div class="rv">4.667%</div>
+        <div class="rl">중금채 5년 <b>4.0270%</b> <i>▲0.010</i> + 가산금리 <b>0.64%</b></div>
+        <div class="rm">9억 · 40년 월 <b>4,143,183원</b><br>40년 총이자 10억 8,873만 원</div>
+      </div>
+      <div class="rate-box">
+        <div class="rk">국민은행 <span>5년 고정</span></div>
+        <div class="rv">4.652%</div>
+        <div class="rl">금융채 5년 <b>4.0515%</b> <i>▲0.019</i> + 가산금리 <b>0.60%</b></div>
+        <div class="rm">9억 · 40년 월 <b>4,134,419원</b><br>40년 총이자 10억 8,452만 원</div>
+      </div>
+    </div>
+    <p class="rate-line">표 기준으로는 기업은행이 <b>0.016%p</b> 높습니다 — 40년 동안 <b>4,206,694원</b>(월 8,764원 · 연 105,167원)을 더 내는 차이입니다.</p>
+    <ul class="rate-notes">
+      <li>국민은행 원값 <b>4.6515%</b>로 계산하면 월 <b>4,134,127원</b> — 표 표시값(4.652%) 기준보다 292원 낮습니다.</li>
+      <li>국민은행은 이번 주 공시 MOR 5년(11.30~12.6) <b>4.00% + 0.60% = 4.600%</b>로 실행되면 월 <b>4,104,099원</b> — 일별 표(4.652%)보다 30,320원 낮습니다.</li>
+      <li>신한은행 후보 — 6개월 변동 COFIX 2.93% + 1.70% = <b>4.63%</b> / 5년 금융채 4.004% + 0.70% = <b>4.70%</b> (11.26 기준, 비교용).</li>
+      <li>가산금리 0.64%·0.60%가 공시 가산금리보다 낮아 <b>우대·협약 할인이 이미 반영된 값</b>일 수 있습니다 — 두 은행에 포함 여부를 확인해야 최종 비교가 섭니다.</li>
+      <li><b>12/16(수) 18:30</b> 두 종가 최종 비교 예정입니다. 인지세·근저당 설정 비용은 별도이고, 실제 금리는 실행일(12/17) 기준으로 정해집니다.</li>
+    </ul>
+  </section>
+
   <div class="toolbar">
     <div class="viewtabs" role="tablist" aria-label="보기 전환">
       <button class="vt active" type="button" role="tab" aria-selected="true" data-view="list">✅ 체크리스트</button>
@@ -837,7 +892,7 @@
   /* ─────────── 설정 ─────────── */
   const MOVE_DATE = "2026-12-17";
   const STORAGE_KEY = "moving-dashboard-v1";
-  const DATA_VERSION = 17;
+  const DATA_VERSION = 18;
 
   /* 성윤 님이 직접 말씀하신(이미 정해 둔) 항목 — 나머지 기본 항목은 '💡 추천 제안'으로 구분한다. */
   const OWN_TITLES = [
@@ -1068,7 +1123,7 @@
       /* 대출·세금·금융 — 12/17 입주 자금 순서(보증금 수령 → 주담대 → 중도금 상환 → 잔금·기타) */
       d("finance","전세 보증금 2억 원 수령","본동삼성래미안 · 12/17 당일 1순위로 수령 (+200,000,000원)",0,"2026-12-17"),
       d("finance","잔금 이체 한도 상향 신청","약 9억 원 이체 대비 · 은행 1일 이체한도와 창구 사전 예약 확인",0,""),
-      d("finance","주택담보(잔금)대출 은행 비교·선정 및 실행","약 9억 원 예정 · 기업은행 서류 준비 중 · 보증금 수령 후 2순위 실행 · 금리 5년 주기 변동 연 4.665%(가산금리 0.64%, 전일 종가 기준 산정) · 9억 원 원리금균등 월 상환액 약 465만 원(30년) / 약 414만 원(40년)",0,"2026-12-17"),
+      d("finance","주택담보(잔금)대출 은행 비교·선정 및 실행","약 9억 원 예정 · 기업은행 서류 준비 중 · 보증금 수령 후 2순위 실행 · 2026.12.02 기준 기업은행 5년 주기형 4.667%(중금채 5년 4.0270% + 가산 0.64%) / 국민은행 5년 고정 4.652%(금융채 5년 4.0515% + 가산 0.60%) · 9억 원 원리금균등 40년 월 4,143,183원(기업) vs 4,134,419원(국민) — 월 8,764원 차이 · 12/16 두 종가 최종 비교 후 확정",0,"2026-12-17"),
       /* 기업은행 주담대 준비서류 — 성윤 님이 사진으로 주신 체크리스트를 방문·발급 경로별로 나눔 */
       d("finance","[주담대 서류] 계약·조합 서류 및 부동산실거래신고필증","분양계약서 · 발코니/옵션계약서 · 조합계약서(조합계약일 확인용) · 부동산실거래신고필증(국토부 부동산실거래시스템 > 이력조회 > 계약일 입력 출력)",0,""),
       d("finance","[주담대 서류] 주민센터 방문 발급 (인감증명서·전입세대열람내역서)","인터넷 발급 불가! ① 인감증명서 2부 ② 입주아파트(시그니쳐) 전입세대열람내역서(공실확인용 · 구주소로 발급) · ※ 모든 서류 주민등록번호 공개 · 공동명의 시 배우자 인감증명서 2부 추가",0,""),
@@ -1199,6 +1254,24 @@
     applyLoanDocs(items);
     applyLoanIncomeMemoFix(items);
     applyGaonNotice(items);
+    applyLoanRate(items);
+  }
+
+  /* v18 — 2026-12-02 성윤 님이 보내신 기준금리 표 반영(기업은행 5년 주기형 4.667% / 국민은행 5년 고정 4.652%).
+     예전 기본 메모일 때만 새 문구로 바꾸고, 성윤 님이 직접 고친 메모는 그대로 둔다. */
+  const LOAN_RATE_OLD_MEMO = [
+    "약 9억 원 예정 · 은행 미정 · 보증금 수령 후 2순위 실행",
+    "약 9억 원 예정 · 기업은행 서류 준비 중 · 보증금 수령 후 2순위 실행 · 금리 5년 주기 변동 연 4.665%(가산금리 0.64%, 전일 종가 기준 산정) · 9억 원 원리금균등 월 상환액 약 465만 원(30년) / 약 414만 원(40년)"
+  ];
+  function applyLoanRate(items){
+    const s = defaults().filter(i=>i.title === LOAN_MAIN_TITLE)[0];
+    if(!s) return;
+    items.forEach(function(it){
+      if(it.title !== LOAN_MAIN_TITLE) return;
+      const cur = String(it.memo||"");
+      if(cur === s.memo) return;
+      if(!cur || LOAN_RATE_OLD_MEMO.indexOf(cur) !== -1) it.memo = s.memo;
+    });
   }
 
   /* v13 — 기업은행 서류 사진 원문을 다시 확대해 확인: 소득서류의 홈택스 발급분은 인정되지 않는다("홈택스발급분은 안 됨").
