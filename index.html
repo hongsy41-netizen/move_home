@@ -167,6 +167,46 @@
   .rate-notes li:before{content:"·";position:absolute;left:3px;top:0;color:var(--ink-3);font-weight:800}
   .rate-notes b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
 
+  /* ── 📞 단지·입주 연락처 ── */
+  .contacts-card .ms-head{align-items:center}
+  .ct-addr{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:9px;padding:0 22px}
+  .ct-addr div{
+    display:flex;align-items:baseline;gap:9px;border:1px solid var(--line);border-radius:12px;
+    padding:10px 13px;background:#fbfcff;min-width:0;
+  }
+  .ct-addr .k{
+    flex:0 0 auto;font-size:12px;font-weight:800;color:var(--accent-ink);
+    background:var(--accent-soft);border:1px solid #d8e0fd;border-radius:6px;padding:2px 7px;
+  }
+  .ct-addr b{font-size:15.5px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.45;word-break:keep-all}
+  .ct-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:13px 22px 0}
+  .ct-box{border:1px solid var(--line);border-radius:14px;padding:13px 14px 11px;background:#fff;min-width:0}
+  .ct-box.wide{grid-column:1 / -1}
+  .ct-box h4{
+    margin:0 0 10px;font-size:14.5px;font-weight:800;letter-spacing:-.01em;color:var(--ink-2);
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  }
+  .ct-box h4 .n{font-size:12px;font-weight:700;color:var(--ink-3);background:#f3f5fa;border-radius:6px;padding:1px 7px}
+  ul.ct-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .ct-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-top:1px dashed var(--line-2);padding-top:10px}
+  .ct-row:first-child{border-top:0;padding-top:0}
+  .ct-who{min-width:0;flex:1 1 auto}
+  .ct-who .nm{display:block;font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.015em;line-height:1.35;word-break:keep-all}
+  .ct-who .job{display:block;font-size:13.5px;color:var(--ink-2);line-height:1.5;margin-top:2px;word-break:keep-all}
+  .ct-who .loc{display:block;font-size:12.5px;color:var(--ink-3);line-height:1.45;margin-top:3px;word-break:keep-all}
+  .ct-who .none{color:#b9c0cf}
+  a.ct-tel{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;text-decoration:none;
+    font-size:16px;font-weight:800;letter-spacing:.01em;color:var(--accent-ink);
+    background:var(--accent-soft);border:1px solid #d8e0fd;border-radius:11px;
+    padding:8px 11px;white-space:nowrap;font-variant-numeric:tabular-nums;
+    transition:background .15s,border-color .15s;
+  }
+  a.ct-tel:hover,a.ct-tel:focus-visible{background:#e3e9ff;border-color:#c3cffb}
+  a.ct-tel .ic{font-size:13px}
+  .ct-note{padding:12px 22px 16px;font-size:13px;color:var(--ink-3);line-height:1.6;word-break:keep-all}
+  .ct-note b{color:var(--ink-2);font-weight:700}
+
   /* ── toolbar ── */
   .toolbar{
     position:sticky;top:0;z-index:20;
@@ -600,6 +640,17 @@
     table.mv tfoot td.l{font-size:15px}
   }
 
+  @media (max-width:680px){
+    .contacts-card .ms-head{padding-bottom:12px}
+    .ct-addr{grid-template-columns:1fr;padding:0 16px}
+    .ct-addr b{font-size:15px}
+    .ct-grid{grid-template-columns:1fr;padding:12px 16px 0}
+    .ct-box.wide{grid-column:auto}
+    .ct-box{padding:12px 13px 10px}
+    a.ct-tel{font-size:15.5px;padding:7px 10px}
+    .ct-note{padding:12px 16px 16px}
+  }
+
   @media (max-width:560px){
     body{padding:16px 12px 56px;font-size:16px}
     h1{font-size:21px}
@@ -802,6 +853,138 @@
     </ul>
   </section>
 
+  <section class="money-summary contacts-card" id="contacts" aria-label="단지·입주 연락처">
+    <div class="ms-head">
+      <div>
+        <div class="t">📞 단지·입주 연락처 <span class="when">단지 안내판 기준</span></div>
+        <div class="s">힐스테이트 동작 시그니처 — 분양대금·입주증부터 전입신고·취득세까지 12곳 · 번호를 누르면 바로 걸립니다</div>
+      </div>
+    </div>
+
+    <div class="ct-addr">
+      <div><span class="k">도로명</span><b>서울시 동작구 상도로 31길 16</b></div>
+      <div><span class="k">지번</span><b>서울시 동작구 상도동 23-42번지</b></div>
+    </div>
+
+    <div class="ct-grid">
+      <div class="ct-box">
+        <h4>🏢 단지 안에서 <span class="n">4곳</span></h4>
+        <ul class="ct-list">
+          <li class="ct-row">
+            <div class="ct-who">
+              <span class="nm">H-리셉션 입주증</span>
+              <span class="job">분양대금 / 입주증 발급</span>
+              <span class="loc">📍 102동 지하1층 (클럽하우스 내)</span>
+            </div>
+            <a class="ct-tel" href="tel:0269590528"><span class="ic" aria-hidden="true">📞</span>02-6959-0528</a>
+          </li>
+          <li class="ct-row">
+            <div class="ct-who">
+              <span class="nm">H-리셉션 키불출</span>
+              <span class="job">키불출 / 임시방문</span>
+              <span class="loc">📍 102동 지하1층 (클럽하우스 내)</span>
+            </div>
+            <a class="ct-tel" href="tel:0269590015"><span class="ic" aria-hidden="true">📞</span>02-6959-0015</a>
+          </li>
+          <li class="ct-row">
+            <div class="ct-who">
+              <span class="nm">H-웰컴라운지 (A/S)</span>
+              <span class="job">A/S 모바일 접수</span>
+              <span class="loc">📍 103동 지하2층 (공유오피스)</span>
+            </div>
+            <a class="ct-tel" href="tel:0269590016"><span class="ic" aria-hidden="true">📞</span>02-6959-0016</a>
+          </li>
+          <li class="ct-row">
+            <div class="ct-who">
+              <span class="nm">관리사무소</span>
+              <span class="job">관리규약 작성 / 관리선수비 납부</span>
+              <span class="loc">📍 103동 지하2층 (생활지원센터)</span>
+            </div>
+            <a class="ct-tel" href="tel:028110995"><span class="ic" aria-hidden="true">📞</span>02-811-0995</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="ct-box">
+        <h4>💰 분양·조합·SH <span class="n">3곳</span></h4>
+        <ul class="ct-list">
+          <li class="ct-row">
+            <div class="ct-who">
+              <span class="nm">조합지원센터</span>
+              <span class="job">중도금 납부 / 조합입주비용 확인</span>
+              <span class="loc">📍 103동 지하2층 (GX룸)</span>
+            </div>
+            <a class="ct-tel" href="tel:0232804556"><span class="ic" aria-hidden="true">📞</span>02-3280-4556</a>
+          </li>
+          <li class="ct-row">
+            <div class="ct-who">
+              <span class="nm">SH 관악센터</span>
+              <span class="job">SH 잔금 납부</span>
+              <span class="loc none">위치 안내 없음</span>
+            </div>
+            <a class="ct-tel" href="tel:028285100"><span class="ic" aria-hidden="true">📞</span>02-828-5100</a>
+          </li>
+          <li class="ct-row">
+            <div class="ct-who">
+              <span class="nm">분양사무실</span>
+              <span class="job none">담당업무 안내 없음</span>
+              <span class="loc none">위치 안내 없음</span>
+            </div>
+            <a class="ct-tel" href="tel:0232801840"><span class="ic" aria-hidden="true">📞</span>02-3280-1840</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="ct-box wide">
+        <h4>🏛️ 전입·관공서·법무 <span class="n">5곳</span></h4>
+        <ul class="ct-list">
+          <li class="ct-row">
+            <div class="ct-who">
+              <span class="nm">상도2동 행정복지센터</span>
+              <span class="job">전입신고</span>
+              <span class="loc none">위치 안내 없음</span>
+            </div>
+            <a class="ct-tel" href="tel:028202487"><span class="ic" aria-hidden="true">📞</span>02-820-2487</a>
+          </li>
+          <li class="ct-row">
+            <div class="ct-who">
+              <span class="nm">동작구청 재산세과</span>
+              <span class="job none">담당업무 안내 없음</span>
+              <span class="loc none">위치 안내 없음</span>
+            </div>
+            <a class="ct-tel" href="tel:028201581"><span class="ic" aria-hidden="true">📞</span>02-820-1581</a>
+          </li>
+          <li class="ct-row">
+            <div class="ct-who">
+              <span class="nm">서울도시가스 남부1</span>
+              <span class="job">도시가스 신청</span>
+              <span class="loc none">위치 안내 없음</span>
+            </div>
+            <a class="ct-tel" href="tel:028255761"><span class="ic" aria-hidden="true">📞</span>02-825-5761</a>
+          </li>
+          <li class="ct-row">
+            <div class="ct-who">
+              <span class="nm">동작관악교육지원청</span>
+              <span class="job">초등학교</span>
+              <span class="loc none">위치 안내 없음</span>
+            </div>
+            <a class="ct-tel" href="tel:028108422"><span class="ic" aria-hidden="true">📞</span>02-810-8422</a>
+          </li>
+          <li class="ct-row">
+            <div class="ct-who">
+              <span class="nm">법률사무소 가온</span>
+              <span class="job">취득세 신고</span>
+              <span class="loc none">위치 안내 없음</span>
+            </div>
+            <a class="ct-tel" href="tel:025930041"><span class="ic" aria-hidden="true">📞</span>02-593-0041</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="ct-note">안내판에 <b>위치·담당업무가 비어 있는 곳은 ‘안내 없음’</b>으로 두었습니다. 이 12곳은 단지·관공서·법무사 공용 연락처만 올렸습니다.</p>
+  </section>
+
   <div class="toolbar">
     <div class="viewtabs" role="tablist" aria-label="보기 전환">
       <button class="vt active" type="button" role="tab" aria-selected="true" data-view="list">✅ 체크리스트</button>
@@ -892,7 +1075,7 @@
   /* ─────────── 설정 ─────────── */
   const MOVE_DATE = "2026-12-17";
   const STORAGE_KEY = "moving-dashboard-v1";
-  const DATA_VERSION = 18;
+  const DATA_VERSION = 19;
 
   /* 성윤 님이 직접 말씀하신(이미 정해 둔) 항목 — 나머지 기본 항목은 '💡 추천 제안'으로 구분한다. */
   const OWN_TITLES = [
