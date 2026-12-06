@@ -321,6 +321,7 @@
     background:var(--ok-soft);color:#0b7a51;border:1px solid #c9eeda;white-space:nowrap;
   }
   .tag.res{background:#eaf6fb;color:#0b6b8a;border-color:#bfe3f0}
+  .tag.pay{background:#fff6e8;color:#8a5a00;border-color:#f2ddb8}
   .tag.sug{background:#f4f1ff;color:#5b3fbf;border-color:#ddd3fb}
   .due{font-size:12.5px;font-weight:700;border-radius:6px;padding:2px 8px;background:#f3f5fa;color:var(--ink-3);border:1px solid var(--line);white-space:nowrap}
   .due.soon{background:var(--warn-soft);color:var(--warn);border-color:#fadfc9}
@@ -454,6 +455,7 @@
   .st{display:inline-block;font-size:12.5px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap;border:1px solid}
   .st.done{background:var(--ok-soft);color:#0b7a51;border-color:#c9eeda}
   .st.res{background:#eaf6fb;color:#0b6b8a;border-color:#bfe3f0}
+  .st.pay{background:#fff6e8;color:#8a5a00;border-color:#f2ddb8}
   .st.todo{background:#f3f5fa;color:var(--ink-3);border-color:var(--line)}
   .st.sug{background:#f4f1ff;color:#5b3fbf;border-color:#ddd3fb;font-size:12px;padding:1px 6px;vertical-align:1px}
   .mv-note{padding:16px 22px 20px;border-top:1px solid var(--line);background:#fcfdff}
@@ -1073,7 +1075,7 @@
   /* ─────────── 설정 ─────────── */
   const MOVE_DATE = "2026-12-17";
   const STORAGE_KEY = "moving-dashboard-v1";
-  const DATA_VERSION = 20;
+  const DATA_VERSION = 21;
 
   /* 성윤 님이 직접 말씀하신(이미 정해 둔) 항목 — 나머지 기본 항목은 '💡 추천 제안'으로 구분한다. */
   const OWN_TITLES = [
@@ -1098,6 +1100,9 @@
   /* 실제 시공·설치 전인데 예약만 끝난 항목 — 완료 체크 대신 '예약완료'로 표시 */
   const RESERVED_TITLES = ["줄눈", "거실 무타공 TV", "입주청소", "인터넷 이전설치", "음식물처리기",
     "커튼·블라인드 시공", "라라그레이 중문·커튼 실측", "중문 설치 (라라그레이)"];
+  /* 결제만 끝나고 아직 배송·설치 전인 항목 — ✅ 완료로 올리지 않고 '💳 결제완료'로 표시 */
+  const PAID_TITLES = ["조명 — 아르떼미데 톨로메오 메가 플로어"];
+  function paidPending(it){ return PAID_TITLES.indexOf(it.title) !== -1 && !it.done; }
 
   const CATS = [
     { id:"vendor",  icon:"🔧", name:"업체·시공·설치", hint:"업체 통해 예약·진행한 항목과 추가 시공" },
@@ -1138,8 +1143,8 @@
       memo:"총 80만 원 (계약금 50,000 / 잔금 750,000) · 📌 계약 완료, 실측 후 시공 · ☎ 끝 8462 · 시공일 미정" },
     "라라그레이 중문·커튼 실측": { vendor:"라라그레이(Lala gray)", paidAmount:0, remainingAmount:0,
       memo:"오전 10시 중문·커튼 실측 · 같은 날 줄눈 시공(11:00~17:00) 전에 먼저 진행 · 실측 뒤 시공일 협의 · ☎ 끝 8462" },
-    "조명 — 아르떼미데 톨로메오 메가 플로어": { vendor:"아르떼미데 (코오롱몰)", paidAmount:0, remainingAmount:1865600,
-      memo:"파치먼트 페이퍼 420 · IVORY · 직원할인가 (미구매)" },
+    "조명 — 아르떼미데 톨로메오 메가 플로어": { vendor:"오늘의집 (아르떼미데 공식수입사)", paidAmount:1610000, remainingAmount:0,
+      memo:"💳 결제 완료 · 배송 전 · 오늘의집 공식수입사 톨로메오 메가 장스탠드 플로어조명 크림 42cm (국내 A/S) · 12/6(일) 05:55 카카오페이 1,610,000원 (정가 2,100,000 − 할인 420,000 · 배송비 0) · 사은품 18만 포인트 + 네시노 조명 증정 · 업체 직접 배송 · 배송지가 본동(구주소)으로 되어 있어 이사 후 주소 변경 필요" },
     "커피머신 (웬두지 리타 BA)": { paidAmount:2150000, remainingAmount:0,
       memo:"215만 원 결제 완료" }
   };
@@ -1450,6 +1455,29 @@
     applyGaonNotice(items);
     applyLoanRate(items);
     applyLalaGray(items);
+    applyLightOrder(items);
+  }
+
+  /* v21 — 2026-12-06 05:55 오늘의집 주문 확인 메일: 조명(아르떼미데 톨로메오 메가 42cm 크림)을
+     카카오페이 1,610,000원에 결제 완료(18만 포인트 + 네시노 조명 증정).
+     코오롱몰 직원할인 미구매 금액(1,865,600원)과 예전 기본 메모만 실제 결제 내역으로 바꾸고,
+     성윤 님이 직접 고친 금액·메모는 그대로 둔다. 설치 전이라 완료 체크는 하지 않는다. */
+  const LIGHT_OLD_MEMO = ["파치먼트 페이퍼 420 · IVORY · 직원할인가 (미구매)"];
+  function applyLightOrder(items){
+    const s = defaults().filter(i=>i.title === LIGHT_TITLE)[0];
+    if(!s) return;
+    const it = items.filter(i=>i.title === LIGHT_TITLE)[0];
+    if(!it) return;
+    const oldAmount = !(it.paidAmount||0) && (it.remainingAmount||0) === 1865600;
+    const oldMemo = !it.memo || LIGHT_OLD_MEMO.indexOf(it.memo) !== -1;
+    if(oldAmount){
+      it.paidAmount = s.paidAmount;
+      it.remainingAmount = s.remainingAmount;
+    }
+    if(oldMemo) it.memo = s.memo;
+    if(oldAmount || oldMemo) it.vendor = s.vendor;
+    it.done = false;
+    it.doneAt = "";
   }
 
   /* v20 — 2026-12-05 라라그레이 커튼·블라인드(65만)·중문(80만) 계약과 12/14 10:00 실측.
@@ -1612,7 +1640,7 @@
   }
 
   /* v10 — 12/17 입주 자금 계획(분양대금·중도금 상환·전세 보증금·주담대).
-     억 단위 자금은 '낸 돈/앞으로 낼 돈'에 넣지 않는다(시공·이사 비용 2,001만 원 합계를 흔들지 않게).
+     억 단위 자금은 '낸 돈/앞으로 낼 돈'에 넣지 않는다(시공·이사 비용 1,975만 원 합계를 흔들지 않게).
      항목명이 바뀐 두 항목은 새 이름으로 받고, 같은 이름이 이미 있으면 하나로 합진다. */
   const FUND_RENAME = {
     "중도금 이자 상환": "중도금대출 원금·이자 상환 (상도중앙새마을금고)",
@@ -2103,7 +2131,7 @@
       +   '<div class="title-row">'
       +     '<span class="title">'+esc(i.title)+'</span>'
       +     (i.vendor ? '<span class="vendor" title="업체명">🏢 '+esc(i.vendor)+'</span>' : '')
-      +     (i.done ? '<span class="tag">✅ 완료</span>' : (i.reserved ? '<span class="tag res" title="예약만 끝남 · 시공·설치 후 체크">📌 예약완료</span>' : ''))
+      +     (i.done ? '<span class="tag">✅ 완료</span>' : (paidPending(i) ? '<span class="tag pay" title="결제 완료 · 배송·설치 전 · 설치 후 체크">💳 결제완료</span>' : (i.reserved ? '<span class="tag res" title="예약만 끝남 · 시공·설치 후 체크">📌 예약완료</span>' : '')))
       +     (i.suggested ? '<span class="tag sug" title="제가 제안한 항목">💡 추천 제안</span>' : '')
       +     dueHTML
       +     (i.suggested ? '<button class="mini-own" type="button" data-act="own" title="내 항목으로 옮기기">🙋 내 항목으로</button>' : '')
@@ -2268,7 +2296,7 @@
         + '<summary>🗓 날짜 미정 <b>' + undated.length + '개</b>'
         +   '<span class="u-sub">성윤 님이 날짜를 말씀하신 항목만 위에 표시합니다 · 펼쳐서 확인</span></summary>'
         + '<ul>' + undated.map(i=>'<li><span class="u-t">' + esc(i.title) + '</span>'
-        +   (i.done ? '<span class="tag">✅ 완료</span>' : (i.reserved ? '<span class="tag res">📌 예약완료</span>' : ''))
+        +   (i.done ? '<span class="tag">✅ 완료</span>' : (paidPending(i) ? '<span class="tag pay">💳 결제완료</span>' : (i.reserved ? '<span class="tag res">📌 예약완료</span>' : '')))
         +   (i.suggested ? '<span class="tag sug">💡 추천 제안</span>' : '') + '</li>').join('') + '</ul>'
         + '</details>';
     }
@@ -2291,7 +2319,7 @@
       +     (seq ? '<span class="tl-seq">' + esc(seq.chip) + '</span>' : (t.label ? '<span class="tl-time">⏰ ' + esc(t.label) + '</span>' : ''))
       +     '<span class="title">' + esc(i.title) + '</span>'
       +     (i.vendor ? '<span class="vendor" title="업체명">🏢 ' + esc(i.vendor) + '</span>' : '')
-      +     (i.done ? '<span class="tag">✅ 완료</span>' : (i.reserved ? '<span class="tag res" title="예약만 끝남 · 시공·설치 후 체크">📌 예약완료</span>' : ''))
+      +     (i.done ? '<span class="tag">✅ 완료</span>' : (paidPending(i) ? '<span class="tag pay" title="결제 완료 · 배송·설치 전 · 설치 후 체크">💳 결제완료</span>' : (i.reserved ? '<span class="tag res" title="예약만 끝남 · 시공·설치 후 체크">📌 예약완료</span>' : '')))
       +     (i.suggested ? '<span class="tag sug" title="제가 제안한 항목">💡 추천 제안</span>' : '')
       +   '</div>'
       +   (i.memo ? '<p class="memo">' + esc(i.memo) + '</p>' : '')
@@ -2442,7 +2470,8 @@
       const p = Math.max(0, i.paidAmount||0);
       const r = Math.max(0, i.remainingAmount||0);
       const st = i.done ? '<span class="st done">✅ 완료</span>'
-        : (i.reserved ? '<span class="st res">📌 예약완료</span>' : '<span class="st todo">예정</span>');
+        : (paidPending(i) ? '<span class="st pay">💳 결제완료</span>'
+        : (i.reserved ? '<span class="st res">📌 예약완료</span>' : '<span class="st todo">예정</span>'));
       rows += '<tr>'
         + '<td class="l c-name"><div class="nm">' + esc(i.title) + '</div>'
         +   (i.vendor ? '<span class="vn">🏢 ' + esc(i.vendor) + '</span>' : '')
