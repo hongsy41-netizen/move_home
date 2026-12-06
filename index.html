@@ -1075,7 +1075,7 @@
   /* ─────────── 설정 ─────────── */
   const MOVE_DATE = "2026-12-17";
   const STORAGE_KEY = "moving-dashboard-v1";
-  const DATA_VERSION = 21;
+  const DATA_VERSION = 22;
 
   /* 성윤 님이 직접 말씀하신(이미 정해 둔) 항목 — 나머지 기본 항목은 '💡 추천 제안'으로 구분한다. */
   const OWN_TITLES = [
@@ -1143,8 +1143,8 @@
       memo:"총 80만 원 (계약금 50,000 / 잔금 750,000) · 📌 계약 완료, 실측 후 시공 · ☎ 끝 8462 · 시공일 미정" },
     "라라그레이 중문·커튼 실측": { vendor:"라라그레이(Lala gray)", paidAmount:0, remainingAmount:0,
       memo:"오전 10시 중문·커튼 실측 · 같은 날 줄눈 시공(11:00~17:00) 전에 먼저 진행 · 실측 뒤 시공일 협의 · ☎ 끝 8462" },
-    "조명 — 아르떼미데 톨로메오 메가 플로어": { vendor:"오늘의집 (아르떼미데 공식수입사)", paidAmount:1610000, remainingAmount:0,
-      memo:"💳 결제 완료 · 배송 전 · 오늘의집 공식수입사 톨로메오 메가 장스탠드 플로어조명 크림 42cm (국내 A/S) · 12/6(일) 05:55 카카오페이 1,610,000원 (정가 2,100,000 − 할인 420,000 · 배송비 0) · 사은품 18만 포인트 + 네시노 조명 증정 · 업체 직접 배송 · 배송지가 본동(구주소)으로 되어 있어 이사 후 주소 변경 필요" },
+    "조명 — 아르떼미데 톨로메오 메가 플로어": { vendor:"르위켄", paidAmount:1663000, remainingAmount:0,
+      memo:"💳 결제 완료 · 배송·설치 전 · 아르떼미데 톨로메오 메가 장스탠드 플로어조명 크림 42cm · 12/7(월) 하나MASTER 1,663,000원 (정가 1,683,000 − 쿠폰 20,000 · 배송비 0) · 구매 적립금 300,000원 예정 · 네시노 조명 증정 · 무료설치 · 오늘의집 주문(1,610,000원·카카오페이)은 취소하고 르위켄으로 다시 결제" },
     "커피머신 (웬두지 리타 BA)": { paidAmount:2150000, remainingAmount:0,
       memo:"215만 원 결제 완료" }
   };
@@ -1456,6 +1456,25 @@
     applyLoanRate(items);
     applyLalaGray(items);
     applyLightOrder(items);
+    applyLightWeekend(items);
+  }
+
+  /* v22 — 12/7 르위켄 결제: 오늘의집 주문(1,610,000원)을 취소하고 르위켄에서
+     정가 1,683,000 − 쿠폰 20,000 = 1,663,000원을 하나MASTER로 결제(적립금 300,000원 예정·네시노 증정·무료설치).
+     v21까지 저장된 오늘의집 금액·메모일 때만 바꾸고, 설치 전이라 완료 체크는 하지 않는다. */
+  function applyLightWeekend(items){
+    const s = defaults().filter(i=>i.title === LIGHT_TITLE)[0];
+    if(!s) return;
+    const it = items.filter(i=>i.title === LIGHT_TITLE)[0];
+    if(!it) return;
+    const wasOhouse = String(it.vendor||"").indexOf("오늘의집") === 0 || (it.paidAmount||0) === 1610000;
+    if(!wasOhouse) return;
+    it.vendor = s.vendor;
+    it.paidAmount = s.paidAmount;
+    it.remainingAmount = s.remainingAmount;
+    it.memo = s.memo;
+    it.done = false;
+    it.doneAt = "";
   }
 
   /* v21 — 2026-12-06 05:55 오늘의집 주문 확인 메일: 조명(아르떼미데 톨로메오 메가 42cm 크림)을
