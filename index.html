@@ -1075,7 +1075,7 @@
   /* ─────────── 설정 ─────────── */
   const MOVE_DATE = "2026-12-17";
   const STORAGE_KEY = "moving-dashboard-v1";
-  const DATA_VERSION = 23;
+  const DATA_VERSION = 24;
 
   /* 성윤 님이 직접 말씀하신(이미 정해 둔) 항목 — 나머지 기본 항목은 '💡 추천 제안'으로 구분한다. */
   const OWN_TITLES = [
@@ -1472,7 +1472,11 @@
       const s = seed.filter(i=>i.title===title)[0];
       const it = items.filter(i=>i.title===title)[0];
       if(!s || !it) return;
-      if(!it.memo || it.memo.indexOf("383,910,000원") !== -1) it.memo = s.memo;
+      /* 예전 기본 메모(가상계좌 안내가 없는 메모)만 바꾼다. 전화번호가 전체 번호로 바뀐 비공개 앱 저장값도 같게 처리되도록
+         금액·항목 문구로 판단한다. */
+      const stale = !it.memo || (it.memo.indexOf("가상계좌") === -1 &&
+        (it.memo.indexOf("383,910,000원") !== -1 || it.memo.indexOf("② 중도금은행 상도중앙새마을금고") !== -1));
+      if(stale) it.memo = s.memo;
     });
     if(items.some(i=>i.title===MID_ACCOUNT_TITLE)) return;
     const s = seed.filter(i=>i.title===MID_ACCOUNT_TITLE)[0];
