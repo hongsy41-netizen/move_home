@@ -322,7 +322,6 @@
   }
   .tag.res{background:#eaf6fb;color:#0b6b8a;border-color:#bfe3f0}
   .tag.pay{background:#fff6e8;color:#8a5a00;border-color:#f2ddb8}
-  .tag.tbc{background:#f4f1ff;color:#5b3fa8;border-color:#ddd4f7}
   .tag.sug{background:#f4f1ff;color:#5b3fbf;border-color:#ddd3fb}
   .due{font-size:12.5px;font-weight:700;border-radius:6px;padding:2px 8px;background:#f3f5fa;color:var(--ink-3);border:1px solid var(--line);white-space:nowrap}
   .due.soon{background:var(--warn-soft);color:var(--warn);border-color:#fadfc9}
@@ -457,7 +456,6 @@
   .st.done{background:var(--ok-soft);color:#0b7a51;border-color:#c9eeda}
   .st.res{background:#eaf6fb;color:#0b6b8a;border-color:#bfe3f0}
   .st.pay{background:#fff6e8;color:#8a5a00;border-color:#f2ddb8}
-  .st.tbc{background:#f4f1ff;color:#5b3fa8;border-color:#ddd4f7}
   .st.todo{background:#f3f5fa;color:var(--ink-3);border-color:var(--line)}
   .st.sug{background:#f4f1ff;color:#5b3fbf;border-color:#ddd3fb;font-size:12px;padding:1px 6px;vertical-align:1px}
   .mv-note{padding:16px 22px 20px;border-top:1px solid var(--line);background:#fcfdff}
@@ -1077,13 +1075,13 @@
   /* ─────────── 설정 ─────────── */
   const MOVE_DATE = "2026-12-17";
   const STORAGE_KEY = "moving-dashboard-v1";
-  const DATA_VERSION = 27;
+  const DATA_VERSION = 28;
 
   /* 성윤 님이 직접 말씀하신(이미 정해 둔) 항목 — 나머지 기본 항목은 '💡 추천 제안'으로 구분한다. */
   const OWN_TITLES = [
     "줄눈", "거실 무타공 TV", "사전점검", "입주청소", "인터넷 이전설치", "음식물처리기", "쾌존",
     "커튼·블라인드 시공", "라라그레이 중문·커튼 실측", "중문 설치 (라라그레이)",
-    "탄성코트 (실리카 — 세탁실·발코니·실외기실)", "LG 정수기 설치",
+    "탄성코트 (프리미엄 실리카 — 안방발코니·세탁실·실외기실·대피실)", "LG 정수기 설치",
     "세탁기·건조기 설치", "홈카페 아일랜드 세팅", "커피머신 (웬두지 리타 BA)", "가구 (소파·식탁·침대)",
     "조명 — 아르떼미데 톨로메오 메가 플로어",
     "밥솥", "에어프라이기", "수건", "서율방 매트리스 커버", "안방 TV 이동형 거치대",
@@ -1103,13 +1101,11 @@
   ];
   /* 실제 시공·설치 전인데 예약만 끝난 항목 — 완료 체크 대신 '예약완료'로 표시 */
   const RESERVED_TITLES = ["줄눈", "거실 무타공 TV", "입주청소", "인터넷 이전설치", "음식물처리기",
-    "커튼·블라인드 시공", "라라그레이 중문·커튼 실측", "중문 설치 (라라그레이)", "LG 정수기 설치"];
+    "커튼·블라인드 시공", "라라그레이 중문·커튼 실측", "중문 설치 (라라그레이)", "LG 정수기 설치",
+    "탄성코트 (프리미엄 실리카 — 안방발코니·세탁실·실외기실·대피실)"];
   /* 결제만 끝나고 아직 배송·설치 전인 항목 — ✅ 완료로 올리지 않고 '💳 결제완료'로 표시 */
   const PAID_TITLES = ["조명 — 아르떼미데 톨로메오 메가 플로어"];
   function paidPending(it){ return PAID_TITLES.indexOf(it.title) !== -1 && !it.done; }
-  /* 업체에서 가능 여부 연락을 주기로 한 항목 — 예약도 완료도 아니므로 '☎ 연락 대기'로 표시 */
-  const CONTACT_TITLES = ["탄성코트 (실리카 — 세탁실·발코니·실외기실)"];
-  function contactPending(it){ return CONTACT_TITLES.indexOf(it.title) !== -1 && !it.done; }
 
   const CATS = [
     { id:"vendor",  icon:"🔧", name:"업체·시공·설치", hint:"업체 통해 예약·진행한 항목과 추가 시공" },
@@ -1153,8 +1149,8 @@
       memo:"총 80만 원 (계약금 50,000 / 잔금 750,000) · 📌 계약 완료, 실측 후 시공 · ☎ 끝 8462 · 시공일 미정" },
     "라라그레이 중문·커튼 실측": { vendor:"라라그레이(Lala gray)", paidAmount:0, remainingAmount:0,
       memo:"오전 10시 중문·커튼 실측 · 같은 날 줄눈 시공(11:00~17:00) 전에 먼저 진행 · 실측 뒤 시공일 협의 · ☎ 끝 8462" },
-    "탄성코트 (실리카 — 세탁실·발코니·실외기실)": { vendor:"라라그레이 소개 업체", paidAmount:0, remainingAmount:350000,
-      memo:"총 350,000원 (예정) · 실리카 계열 탄성코트 · 시공 범위 세탁실·발코니·실외기실 3곳 · ☎ 끝 8669 · 라라그레이(커튼 업체) 소개 · 🗓 12/15(화) 예정 — 업체에서 가능 여부 연락을 주기로 함, 아직 확정 예약 아님 · 연락 오면 날짜·금액 확정해 체크" },
+    "탄성코트 (프리미엄 실리카 — 안방발코니·세탁실·실외기실·대피실)": { paidAmount:50000, remainingAmount:300000,
+      memo:"총 350,000원 (계약금 5만 납부 · 잔금 30만 · 계약서상 부가세 별도 표기) · 프리미엄 실리카 · 안방발코니·세탁실·실외기실·대피실 (실외기실 입실 불가 시 제외 가능) · 12/12 계약, 12/15 요청(작업자 상의)" },
     "LG 정수기 설치": { vendor:"LG전자", paidAmount:0, remainingAmount:0,
       memo:WP_MEMO },
     "조명 — 아르떼미데 톨로메오 메가 플로어": { vendor:"르위켄", paidAmount:1663000, remainingAmount:0,
@@ -1207,8 +1203,8 @@
     "줄눈": "2026-12-14",
     /* 12-05 성윤 님 말씀: "실측은 12월14일 10시에 하기로 함" */
     "라라그레이 중문·커튼 실측": "2026-12-14",
-    /* 12/12 성윤 님: 탄성코트는 12/15(화) 예정 — 업체에서 가능 여부 연락 주기로 함(확정 예약 아님) */
-    "탄성코트 (실리카 — 세탁실·발코니·실외기실)": "2026-12-15",
+    /* 12/12 성윤 님 계약서: 요청일 12/15(화) — 계약서 '작업자 상의' 칸에 손글씨로 12/15 기재 */
+    "탄성코트 (프리미엄 실리카 — 안방발코니·세탁실·실외기실·대피실)": "2026-12-15",
     "입주청소": "2026-12-16",
     "가구 (소파·식탁·침대)": "2026-12-17",
     "이삿짐 업체 최종 확인": "2026-12-17",
@@ -1318,7 +1314,7 @@
       d("vendor","커튼·블라인드 시공","",0,""),
       d("vendor","라라그레이 중문·커튼 실측","",0,"2026-12-14"),
       d("vendor","중문 설치 (라라그레이)","",0,""),
-      d("vendor","탄성코트 (실리카 — 세탁실·발코니·실외기실)","",0,"2026-12-15",false),
+      d("vendor","탄성코트 (프리미엄 실리카 — 안방발코니·세탁실·실외기실·대피실)","",0,"2026-12-15",false),
       d("vendor","도어락 교체","시공 가능 여부·비밀번호 변경까지 함께",0,""),
 
       /* 행정·서류 */
@@ -1480,30 +1476,41 @@
     applyMidPay(items);
     applyLindaCash(items);
     applyWaterLight1218(items);
-    applyTensionCoat1215(items);
+    applyTensionCoatContract(items);
   }
 
-  /* v27 — 2026-12-12 성윤 님: 12/15(화) 탄성코트(실리카 · 세탁실·발코니·실외기실 3곳) 350,000원 예정.
-     업체에서 가능 여부를 연락 주기로 해 아직 확정 예약이 아니므로 📌 예약완료·✅ 완료로 올리지 않고 '☎ 연락 대기'로 둔다.
-     이미 저장된 항목이 있으면 날짜만 채우고, 성윤 님이 고친 메모·체크는 그대로 둔다. */
-  const TENSION_TITLE = "탄성코트 (실리카 — 세탁실·발코니·실외기실)";
-  const TENSION_OLD_TITLES = ["탄성코트", "탄성코트 (세탁실·발코니·실외기실)"];
-  function applyTensionCoat1215(items){
+  /* v28 — 2026-12-12 성윤 님: 탄성코트 업체가 바뀌어 새 계약서를 받았다(계약일 12/12).
+     최고급 탄성코트 · 프리미엄 실리카 · 안방발코니·세탁실·실외기실·대피실 · 총 350,000원
+     (계약금 50,000원 납부 완료 / 잔금 300,000원 · 계약서상 부가세 별도) · 요청일 12/15(작업자 상의).
+     계약서에 업체명·연락처가 없어 옛 '라라그레이 소개 업체' 표기와 전화번호는 지우고,
+     계약이 끝났으므로 📌 예약완료로 올린다. 성윤 님이 고친 메모·체크는 그대로 둔다. */
+  const TENSION_TITLE = "탄성코트 (프리미엄 실리카 — 안방발코니·세탁실·실외기실·대피실)";
+  const TENSION_OLD_TITLES = ["탄성코트 (실리카 — 세탁실·발코니·실외기실)", "탄성코트 (세탁실·발코니·실외기실)", "탄성코트"];
+  const TENSION_OLD_VENDORS = ["라라그레이 소개 업체"];
+  function applyTensionCoatContract(items){
     const seed = defaults().filter(i=>i.title === TENSION_TITLE)[0];
     if(!seed) return;
     let it = items.filter(i=>i.title === TENSION_TITLE)[0];
-    if(!it){
-      it = items.filter(i=>TENSION_OLD_TITLES.indexOf(i.title) !== -1)[0];
-      if(it) it.title = TENSION_TITLE;
-    }
+    const strays = items.filter(i=>TENSION_OLD_TITLES.indexOf(i.title) !== -1);
+    if(!it && strays.length){ it = strays.shift(); it.title = TENSION_TITLE; }
+    /* 새 이름 항목이 이미 있으면 같은 일을 가리키는 옛 이름 항목만 정리한다
+       (체크·직접 적은 메모·직접 넣은 금액이 있는 항목은 그대로 둔다) */
+    strays.forEach(s=>{
+      const oldMemoish = !s.memo || String(s.memo).indexOf("8669") !== -1 || String(s.memo).indexOf("라라그레이(커튼 업체)") !== -1;
+      const removable = !s.done && !(s.paidAmount||0) && !(s.remainingAmount||0) && oldMemoish;
+      if(removable) items.splice(items.indexOf(s), 1);
+    });
     if(it){
       it.cat = "vendor";
       it.due = "2026-12-15";
-      it.reserved = false;
       it.suggested = false;
-      if(!it.vendor) it.vendor = seed.vendor;
-      if(!(it.paidAmount||0) && !(it.remainingAmount||0)){ it.paidAmount = seed.paidAmount; it.remainingAmount = seed.remainingAmount; }
-      if(!it.memo || String(it.memo).indexOf("8669") === -1) it.memo = seed.memo;
+      if(!it.done) it.reserved = true;
+      if(TENSION_OLD_VENDORS.indexOf(it.vendor) !== -1) it.vendor = "";
+      const oldAmount = !(it.paidAmount||0) && (it.remainingAmount||0) === 350000;
+      const noAmount = !(it.paidAmount||0) && !(it.remainingAmount||0);
+      if(oldAmount || noAmount){ it.paidAmount = seed.paidAmount; it.remainingAmount = seed.remainingAmount; }
+      const oldMemo = !it.memo || String(it.memo).indexOf("8669") !== -1 || String(it.memo).indexOf("라라그레이(커튼 업체)") !== -1;
+      if(oldMemo) it.memo = seed.memo;
       return;
     }
     const fresh = Object.assign({}, seed, { id:uid(), done:false, doneAt:"" });
@@ -2286,7 +2293,7 @@
       +   '<div class="title-row">'
       +     '<span class="title">'+esc(i.title)+'</span>'
       +     (i.vendor ? '<span class="vendor" title="업체명">🏢 '+esc(i.vendor)+'</span>' : '')
-      +     (contactPending(i) ? '<span class="tag tbc" title="업체 연락 대기 — 일정·예약 확정 전">☎ 연락 대기</span>' : '') + (i.done ? '<span class="tag">✅ 완료</span>' : (paidPending(i) ? '<span class="tag pay" title="결제 완료 · 배송·설치 전 · 설치 후 체크">💳 결제완료</span>' : (i.reserved ? '<span class="tag res" title="예약만 끝남 · 시공·설치 후 체크">📌 예약완료</span>' : '')))
+      +     (i.done ? '<span class="tag">✅ 완료</span>' : (paidPending(i) ? '<span class="tag pay" title="결제 완료 · 배송·설치 전 · 설치 후 체크">💳 결제완료</span>' : (i.reserved ? '<span class="tag res" title="예약만 끝남 · 시공·설치 후 체크">📌 예약완료</span>' : '')))
       +     (i.suggested ? '<span class="tag sug" title="제가 제안한 항목">💡 추천 제안</span>' : '')
       +     dueHTML
       +     (i.suggested ? '<button class="mini-own" type="button" data-act="own" title="내 항목으로 옮기기">🙋 내 항목으로</button>' : '')
@@ -2319,7 +2326,7 @@
   /* 12월 핵심 5일 — 늘 맨 위에 한눈에 보여 준다 */
   const TL_KEY_DAYS = [
     { due:"2026-12-14", t:"라라그레이 실측 · 줄눈 시공", m:"10:00 중문·커튼 실측 → 11:00 ~ 17:00 줄눈" },
-    { due:"2026-12-15", t:"🎨 탄성코트 예정", m:"실리카 35만 원 · 세탁실·발코니·실외기실 · 연락 대기" },
+    { due:"2026-12-15", t:"🎨 탄성코트 (프리미엄 실리카)", m:"12/15 요청 · 안방발코니·세탁실·실외기실·대피실 · 계약금 5만 / 잔금 30만" },
     { due:"2026-12-16", t:"입주청소", m:"총 40만 원 · 12/16 시공" },
     { due:"2026-12-17", t:"이사 · 가구 오전", m:"오전 ☎ 가상계좌 발급 → 자금 정산 → 가구 → 15:00 이삿짐 · 📡 LG U+ 단말 6개", move:true },
     { due:"2026-12-18", t:"인터넷 · TV · 정수기 · 조명", m:"오전 10시 LG U+ 연결 → 오후 TV 시공 · 💧 LG 정수기 설치(전날 12/17 해피콜) · 💡 르위켄 조명 배송·설치" }
@@ -2327,7 +2334,7 @@
   /* 일정을 일부러 비워 둔 날 — 항목이 없어도 카드로 보여 준다 */
   const TL_EMPTY_DAYS = {};
   const TL_DAY_NOTE = {
-    "2026-12-15": "🎨 탄성코트(실리카) 시공 예정 — 세탁실·발코니·실외기실 3곳 · 총 350,000원(예정) · 라라그레이 커튼 업체 소개로 받은 곳(☎ 끝 8669)입니다. · ☎ 아직 확정된 예약이 아닙니다 — 업체에서 12/15(화) 가능 여부를 연락 주기로 했으니, 연락이 오면 날짜·금액을 확정하고 예약완료로 바꿔 주세요.",
+    "2026-12-15": "🎨 탄성코트(프리미엄 실리카) 시공 — 안방발코니·세탁실·실외기실·대피실 · 총 350,000원(계약금 5만 납부 완료 / 잔금 30만) · 📌 12/12 계약, 12/15 요청(계약서 '작업자 상의')입니다. · 🚪 실외기실이 너무 좁아 작업자가 입실하지 못하면 그곳만 시공에서 빠질 수 있으니, 오면 실외기실 포함 여부를 먼저 확인하세요. · 🧾 계약서에 '부가세 별도'가 인쇄되어 있어 현장에서 부가세를 더 요구할 수 있습니다 — 잔금 30만 원에 부가세가 포함인지 확인하세요. · ⏰ 작업자 방문 시간을 미리 확인하세요(계약 취소 시 계약금 5만 원은 환불되지 않습니다).",
     "2026-12-14": "🏠 라라그레이가 오전 10시에 중문·커튼 실측을 하러 옵니다. 실측은 시공이 아니고, 커튼·블라인드와 중문 시공·납품일은 실측 뒤에 정해집니다. · 🔧 이어서 11:00 ~ 17:00 제우스디자인 줄눈 시공 — 실측이 끝난 뒤 줄눈 기사님이 오도록 시간이 겹치지 않는지 확인하세요.",
     "2026-12-17": "🛗 도착지 엘리베이터 15:00 ~ 18:00 예약 — 가구(소파·식탁·침대) 설치는 그 전 오전에 먼저 끝냅니다. · ⏰ 12/17 오전 상도중앙새마을금고(끝 3888)에 전화해 가상계좌를 먼저 발급받으세요 — 가상계좌가 없으면 중도금 상환이 안 됩니다. · 🏦 자금은 ① 보증금 2억 수령 → ② 주담대 9억 실행 → ③ 가상계좌로 중도금 384,559,590원(12/17까지 이자 포함) 상환·완납증명서 → ④ 잔금·기타 586,820,879원 납부 순서로 움직입니다. · 📡 LG U+ 단말 6개(셋탑박스 UHD3 ×2 · WiFi폰 Dock OTT 리모컨 ×2 · 유선홈GW HGWD-1G ×1 · 기가 Wi-Fi GAPM-7100 ×1)는 구 집에서 새 집으로 가져갑니다 — 유선홈GW는 분실하기 쉬우니 세대 단자함·벽면 매립함까지 꼭 확인하세요.",
     "2026-12-18": "📶 12/18(금) 오전 10시 인터넷 이전설치 설치 확정 (통신사 LG U+) — 10시에 인터넷 연결 → 오후 거실 무타공 TV(윙티비) 방문 시공. 이사·TV배송·인터넷 설치가 끝난 뒤에 깔끔하게 시공합니다. · 💧 LG 정수기 설치 — 시간은 아직 미정이고 전날 12/17에 설치 기사님이 해피콜 전화를 주시면 그때 시간이 정해집니다(받을 수 있는 시간대를 미리 정해 두세요). · 💳 LG 정수기 제휴카드 신청 완료 — 전월 실적 40만 원을 채우면 2만 원 할인되어 월 9천 원대 납부 예정입니다. · 💡 르위켄 아르떼미데 톨로메오 메가 42cm 배송·설치도 12/18(금) 예정 — 설치가 끝나면 르위켄 채팅/1:1문의로 구매확정을 요청해야 적립금 30만 원이 지급됩니다. · 📡 지참·확인할 LG U+ 단말 6개: 셋탑박스 UHD3 ×2 · WiFi폰 Dock OTT 리모컨(임대·오성전자) ×2 · 유선홈GW HGWD-1G ×1 · 기가 Wi-Fi GAPM-7100 ×1 — 유선홈GW는 분실 주의(세대 단자함·벽면 매립함). · ☎ 당일 아침 기사님 배정 후 연락 오니 특별히 피해야 하는 시간이 있으면 미리 남겨 두세요. · AI셋탑·원커넥터·게임기 등 추가장비는 비용이 더 붙고, 70인치 이상 TV는 탈부착 시 도움이 필요합니다."
@@ -2399,7 +2406,7 @@
 
     let html = '<div class="mv-head">'
       + '<div><h2 class="t">📅 날짜별 일정</h2>'
-      + '<p class="s">일정이 잡힌 항목 <b>' + dated.length + '개</b>를 날짜순으로 모았습니다 · 12/14 라라그레이 실측·줄눈 → 12/15 탄성코트(연락 대기) → 12/16 입주청소 → 12/17 이사 → 12/18 인터넷·무타공 TV·정수기·조명</p></div>'
+      + '<p class="s">일정이 잡힌 항목 <b>' + dated.length + '개</b>를 날짜순으로 모았습니다 · 12/14 라라그레이 실측·줄눈 → 12/15 탄성코트 → 12/16 입주청소 → 12/17 이사 → 12/18 인터넷·무타공 TV·정수기·조명</p></div>'
       + '<div class="mv-badge">이사까지<b>' + relLabel(MOVE_DATE, today) + '</b></div>'
       + '</div>';
 
@@ -2451,7 +2458,7 @@
         + '<summary>🗓 날짜 미정 <b>' + undated.length + '개</b>'
         +   '<span class="u-sub">성윤 님이 날짜를 말씀하신 항목만 위에 표시합니다 · 펼쳐서 확인</span></summary>'
         + '<ul>' + undated.map(i=>'<li><span class="u-t">' + esc(i.title) + '</span>'
-        +   (contactPending(i) ? '<span class="tag tbc" title="업체 연락 대기 — 일정·예약 확정 전">☎ 연락 대기</span>' : '') + (i.done ? '<span class="tag">✅ 완료</span>' : (paidPending(i) ? '<span class="tag pay">💳 결제완료</span>' : (i.reserved ? '<span class="tag res">📌 예약완료</span>' : '')))
+        +   (i.done ? '<span class="tag">✅ 완료</span>' : (paidPending(i) ? '<span class="tag pay">💳 결제완료</span>' : (i.reserved ? '<span class="tag res">📌 예약완료</span>' : '')))
         +   (i.suggested ? '<span class="tag sug">💡 추천 제안</span>' : '') + '</li>').join('') + '</ul>'
         + '</details>';
     }
@@ -2474,7 +2481,7 @@
       +     (seq ? '<span class="tl-seq">' + esc(seq.chip) + '</span>' : (t.label ? '<span class="tl-time">⏰ ' + esc(t.label) + '</span>' : ''))
       +     '<span class="title">' + esc(i.title) + '</span>'
       +     (i.vendor ? '<span class="vendor" title="업체명">🏢 ' + esc(i.vendor) + '</span>' : '')
-      +     (contactPending(i) ? '<span class="tag tbc" title="업체 연락 대기 — 일정·예약 확정 전">☎ 연락 대기</span>' : '') + (i.done ? '<span class="tag">✅ 완료</span>' : (paidPending(i) ? '<span class="tag pay" title="결제 완료 · 배송·설치 전 · 설치 후 체크">💳 결제완료</span>' : (i.reserved ? '<span class="tag res" title="예약만 끝남 · 시공·설치 후 체크">📌 예약완료</span>' : '')))
+      +     (i.done ? '<span class="tag">✅ 완료</span>' : (paidPending(i) ? '<span class="tag pay" title="결제 완료 · 배송·설치 전 · 설치 후 체크">💳 결제완료</span>' : (i.reserved ? '<span class="tag res" title="예약만 끝남 · 시공·설치 후 체크">📌 예약완료</span>' : '')))
       +     (i.suggested ? '<span class="tag sug" title="제가 제안한 항목">💡 추천 제안</span>' : '')
       +   '</div>'
       +   (i.memo ? '<p class="memo">' + esc(i.memo) + '</p>' : '')
@@ -2625,8 +2632,7 @@
     list.forEach(i=>{
       const p = Math.max(0, i.paidAmount||0);
       const r = Math.max(0, i.remainingAmount||0);
-      const st = (contactPending(i) ? '<span class="st tbc">☎ 연락 대기</span>' : '')
-        + (i.done ? '<span class="st done">✅ 완료</span>'
+      const st = (i.done ? '<span class="st done">✅ 완료</span>'
         : (paidPending(i) ? '<span class="st pay">💳 결제완료</span>'
         : (i.reserved ? '<span class="st res">📌 예약완료</span>' : '<span class="st todo">예정</span>')));
       rows += '<tr>'
