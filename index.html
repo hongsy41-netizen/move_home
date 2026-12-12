@@ -210,7 +210,7 @@
   /* ── toolbar ── */
   .toolbar{
     position:sticky;top:0;z-index:20;
-    background:rgba(246,247,251,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    background:rgba(246,247,251,.98);
     padding:9px 0 10px;margin-bottom:6px;border-bottom:1px solid rgba(233,236,243,.9);
   }
   .tb-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
@@ -270,7 +270,7 @@
   /* ── sections ── */
   section.cat{
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-    box-shadow:var(--shadow);margin:12px 0;overflow:hidden;
+    box-shadow:var(--shadow);margin:12px 0;overflow:visible;overflow:clip;
   }
   .cat-head{
     display:flex;align-items:center;gap:11px;padding:16px 20px 14px;
@@ -417,7 +417,7 @@
   /* ── 비용·결제 내역 뷰 ── */
   .money-view{
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-    box-shadow:var(--shadow);margin:12px 0;overflow:hidden;
+    box-shadow:var(--shadow);margin:12px 0;overflow:visible;overflow:clip;
   }
   .mv-head{
     display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;
@@ -524,7 +524,7 @@
   /* ── 날짜별 일정 뷰 ── */
   .timeline-view{
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-    box-shadow:var(--shadow);margin:12px 0;overflow:hidden;
+    box-shadow:var(--shadow);margin:12px 0;overflow:visible;overflow:clip;
   }
   .tl-key{
     display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;
@@ -1075,7 +1075,7 @@
   /* ─────────── 설정 ─────────── */
   const MOVE_DATE = "2026-12-17";
   const STORAGE_KEY = "moving-dashboard-v1";
-  const DATA_VERSION = 30;
+  const DATA_VERSION = 31;
 
   /* 성윤 님이 직접 말씀하신(이미 정해 둔) 항목 — 나머지 기본 항목은 '💡 추천 제안'으로 구분한다. */
   const OWN_TITLES = [
@@ -2760,12 +2760,14 @@
     }
     if(y == null){
       if(tb.scrollIntoView){
-        try{ tb.scrollIntoView({ behavior:"smooth", block:"start" }); }catch(e){ tb.scrollIntoView(true); }
+        try{ tb.scrollIntoView(true); }catch(e){}
       }
       return;
     }
+    /* 모바일 크롬에서 smooth 스크롤 애니메이션이 터치 스크롤과 겹치면 스크롤이 잠기는
+       사례가 있어, 탭을 바꿀 때는 애니메이션 없이 즉시 이동한다. */
     y = Math.max(0, Math.round(y));
-    try{ window.scrollTo({ top:y, behavior:"smooth" }); }catch(e){ window.scrollTo(0, y); }
+    window.scrollTo(0, y);
   }
 
   /* ─────────── 이벤트 ─────────── */
