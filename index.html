@@ -227,6 +227,8 @@
   body.money-view #sections{display:none}
   body.timeline-view .tb-row, body.timeline-view #chips, body.timeline-view #ownerChips{display:none}
   body.timeline-view #sections{display:none}
+  /* 안전장치: 상태 클래스가 body에 붙어도 body는 스크롤 가능한 채로 둔다(뷰포트 overflow 전파 방지) */
+  body.money-view, body.timeline-view{overflow:visible}
   .search{
     flex:1 1 210px;min-width:160px;position:relative;display:flex;align-items:center;
   }
@@ -415,7 +417,7 @@
   .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
 
   /* ── 비용·결제 내역 뷰 ── */
-  .money-view{
+  #moneyView{ /* body에도 money-view 클래스가 붙으므로 클래스 선택자 금지 */
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
     box-shadow:var(--shadow);margin:12px 0;overflow:visible;overflow:clip;
   }
@@ -522,7 +524,7 @@
   .fund-note b{color:var(--ink-2);font-variant-numeric:tabular-nums}
 
   /* ── 날짜별 일정 뷰 ── */
-  .timeline-view{
+  #timelineView{ /* body에도 timeline-view 클래스가 붙으므로 클래스 선택자 금지 */
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
     box-shadow:var(--shadow);margin:12px 0;overflow:visible;overflow:clip;
   }
