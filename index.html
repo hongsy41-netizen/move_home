@@ -1075,7 +1075,7 @@
   /* ─────────── 설정 ─────────── */
   const MOVE_DATE = "2026-12-17";
   const STORAGE_KEY = "moving-dashboard-v1";
-  const DATA_VERSION = 29;
+  const DATA_VERSION = 30;
 
   /* 성윤 님이 직접 말씀하신(이미 정해 둔) 항목 — 나머지 기본 항목은 '💡 추천 제안'으로 구분한다. */
   const OWN_TITLES = [
@@ -2737,7 +2737,35 @@
     if(isMoney) renderMoneyView();
     else if(isTimeline) renderTimeline();
     else renderSections();
-    try{ window.scrollTo({ top:0, behavior:"smooth" }); }catch(e){ window.scrollTo(0,0); }
+    /* 탭을 바꿀 때 예전에는 페이지 맨 위(요약 카드 위)까지 올라가서
+       방금 고른 탭 내용이 화면 밖으로 밀렸다. 이제 탭 바(.toolbar) 위치까지만 이동한다. */
+    scrollToToolbar();
+  }
+
+  /* .toolbar는 데스크톱에서 position:sticky라서, 이미 화면 위에 붙어 있으면
+     scrollIntoView가 "이미 보이는 요소"로 보고 아무 데도 움직이지 않는다.
+     그래서 sticky를 잠깐 풀어 문서상 위치를 재고(같은 동기 블록 안에서 바로 되돌림) 그 위치로 스크롤한다. */
+  function scrollToToolbar(){
+    const tb = document.querySelector(".toolbar");
+    if(!tb) return;
+    let y = null;
+    const prev = tb.style.position;
+    try{
+      tb.style.position = "static";
+      y = tb.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0);
+    }catch(e){
+      y = null;
+    }finally{
+      tb.style.position = prev;
+    }
+    if(y == null){
+      if(tb.scrollIntoView){
+        try{ tb.scrollIntoView({ behavior:"smooth", block:"start" }); }catch(e){ tb.scrollIntoView(true); }
+      }
+      return;
+    }
+    y = Math.max(0, Math.round(y));
+    try{ window.scrollTo({ top:y, behavior:"smooth" }); }catch(e){ window.scrollTo(0, y); }
   }
 
   /* ─────────── 이벤트 ─────────── */
